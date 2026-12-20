@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DE Compass 2.0 — 179-Day Data Engineering Study Game</title>
+<style>
+/* ============ tokens ============ */
+:root{
+  --bg:#0b0f14;--bg2:#111823;--card:#161e2b;--card2:#1c2636;
+  --line:#243044;--line2:#2f3d54;
+  --text:#e8eef7;--muted:#93a3b8;--faint:#64748b;
+  --lime:#a3e635;--lime2:#84cc16;--blue:#38bdf8;--blue2:#0ea5e9;
+  --amber:#fbbf24;--pink:#f472b6;--green:#22c55e;--red:#f87171;--bronze:#b87333;--silver:#94a3b8;--gold:#eab308;
+  --radius:14px;--shadow:0 6px 24px rgba(0,0,0,.35);
+  --tabbar-h:58px;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+[data-theme="light"]{
+  --bg:#f4f6fa;--bg2:#eef1f7;--card:#ffffff;--card2:#f2f5fa;
+  --line:#dde4ee;--line2:#c9d3e2;
+  --text:#101828;--muted:#5b6b80;--faint:#8a99ab;
+  --shadow:0 6px 20px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:calc(var(--tabbar-h) + var(--sab) + 8px);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--blue);text-decoration:none}
+h1,h2,h3{line-height:1.2;margin:0}
+svg{display:block}
+::selection{background:var(--lime2);color:#0b0f14}
+
+/* ============ header ============ */
+header.hdr{
+  position:sticky;top:0;z-index:40;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + var(--sat)) 16px 10px;
+}
+.hdr-row{display:flex;align-items:center;gap:10px}
+.hdr-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:.2px}
+.hdr-logo svg{color:var(--lime2)}
+.hdr-sub{margin-left:auto;display:flex;align-items:center;gap:8px}
+.chip-day{
+  font-size:12px;font-weight:700;color:var(--lime2);
+  background:color-mix(in srgb,var(--lime2) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--lime2) 35%,transparent);
+  padding:3px 9px;border-radius:99px;white-space:nowrap;
+}
+.theme-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--muted);transition:.2s;
+}
+.theme-btn:hover{color:var(--text);border-color:var(--line2);transform:translateY(-1px)}
+.hdr-greet{font-size:12.5px;color:var(--muted);margin-top:3px}
+.planbar{height:4px;background:var(--card2);border-radius:99px;margin-top:8px;overflow:hidden}
+.planbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--lime2));border-radius:99px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.warn{
+  margin-top:8px;font-size:12.5px;color:var(--amber);
+  background:color-mix(in srgb,var(--amber) 10%,transparent);
+  border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);
+  padding:7px 10px;border-radius:10px;
+}
+
+/* ============ layout ============ */
+main{max-width:560px;margin:0 auto;padding:14px 14px 8px}
+.tab-panel{animation:slidein .28s cubic-bezier(.22,1,.36,1)}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card-head svg{color:var(--blue)}
+.card-head h3{font-size:14.5px;font-weight:700}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--blue);margin:0 0 3px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.footnote{font-size:12px;color:var(--faint);text-align:center;margin:14px 0 4px}
+
+/* ============ today: focus card ============ */
+.focus-top{display:flex;align-items:flex-start;gap:12px}
+.focus-topic{font-size:17.5px;font-weight:800;margin:2px 0 4px}
+.ring{position:relative;margin-left:auto;flex:none}
+.ring-track{stroke:var(--card2)}
+.ring-progress{stroke:var(--blue2);transition:stroke-dashoffset .5s cubic-bezier(.22,1,.36,1)}
+.ring-progress.lime{stroke:var(--lime2)}
+.ring-label{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:12.5px;font-weight:800;color:var(--text);
+}
+.missions{margin-top:12px;display:grid;gap:8px}
+.mission{
+  display:flex;align-items:center;gap:11px;text-align:left;width:100%;
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:12px;min-height:58px;transition:.18s;
+}
+.mission:active{transform:scale(.98)}
+.mission-done{opacity:.62}
+.mission-done .mission-text strong{text-decoration:line-through}
+.mission-check{
+  flex:none;width:26px;height:26px;border-radius:99px;border:2px solid var(--line2);
+  display:grid;place-items:center;color:#0b0f14;transition:.2s;
+}
+.mission-check.on{background:var(--lime2);border-color:var(--lime2);animation:pop .3s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.mission-icon{color:var(--blue);flex:none}
+.mission-text{display:grid;gap:1px;min-width:0}
+.mission-text strong{font-size:14px}
+.mission-meta{font-style:normal;font-weight:600;font-size:11.5px;color:var(--lime2);margin-left:6px}
+.mission-sub{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* drawer */
+.drawer{margin-top:10px}
+.drawer-toggle{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;font-weight:700;color:var(--blue);
+  background:color-mix(in srgb,var(--blue) 8%,transparent);
+  border:1px dashed color-mix(in srgb,var(--blue) 35%,transparent);
+  border-radius:10px;padding:9px 12px;
+}
+.drawer-toggle .rot{transform:rotate(180deg)}
+.drawer-toggle svg{transition:.2s}
+.drawer-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.drawer-list a{
+  display:flex;align-items:center;gap:10px;color:var(--text);
+  background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;
+  transition:.15s;
+}
+.drawer-list a:hover{border-color:var(--blue2);transform:translateX(2px)}
+.kind{
+  flex:none;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  padding:3px 7px;border-radius:6px;
+  background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue);
+}
+.kind-practice{background:color-mix(in srgb,var(--lime2) 15%,transparent);color:var(--lime2)}
+.kind-docs{background:color-mix(in srgb,var(--amber) 15%,transparent);color:var(--amber)}
+.kind-tool{background:color-mix(in srgb,var(--pink) 15%,transparent);color:var(--pink)}
+.kind-course{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)}
+.res-text{display:grid;min-width:0}
+.res-text strong{font-size:13px;display:flex;align-items:center;gap:5px}
+.res-text span{font-size:11.5px;color:var(--muted)}
+
+/* xp */
+.xp-row{display:flex;align-items:center;gap:11px}
+.lvl-badge{
+  flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-weight:900;font-size:17px;color:#0b0f14;
+  background:linear-gradient(135deg,var(--lime),var(--lime2));
+}
+.xp-mid{flex:1;min-width:0;display:grid;gap:5px}
+.xp-mid strong{font-size:14px}
+.xp-nums{font-size:11.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+.combo-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:9px 0 0}
+.combo-line svg{color:var(--amber)}
+
+.bar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar-tall{height:9px}
+.bar-fill{display:block;height:100%;background:var(--blue2);border-radius:99px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.bar-fill.lime{background:linear-gradient(90deg,var(--lime2),var(--lime))}
+
+/* powerup */
+.powerup{background:linear-gradient(135deg,color-mix(in srgb,var(--blue2) 14%,var(--card)),var(--card));border-color:color-mix(in srgb,var(--blue2) 30%,var(--line))}
+.powerup .eyebrow{display:flex;align-items:center;gap:5px;color:var(--amber)}
+.powerup-line{font-size:15.5px;font-weight:700;margin:2px 0 3px}
+.powerup-sub{font-size:12.5px;color:var(--muted);margin:0}
+
+/* quests */
+.quests{display:grid;gap:9px}
+.quest{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.quest-done{border-color:color-mix(in srgb,var(--lime2) 45%,transparent)}
+.quest-row{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+.quest-xp{color:var(--lime2);font-weight:800;flex:none}
+.quest .bar{margin:7px 0 4px}
+.quest-sub{font-size:11px;color:var(--faint)}
+.quest-done .quest-sub{color:var(--lime2)}
+
+/* timer */
+.timer-body{display:grid;justify-items:center;gap:12px}
+.timer-ring{position:relative}
+.ring-bg{stroke:var(--card2)}
+.ring-fg{stroke:var(--blue2);transition:stroke-dashoffset 1s linear}
+.timer-clock{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.timer-presets{display:flex;gap:7px}
+.chip{
+  font-size:12.5px;font-weight:700;color:var(--muted);
+  border:1px solid var(--line);border-radius:99px;padding:6px 13px;transition:.15s;
+  min-height:32px;
+}
+.chip-on{color:#0b0f14;background:var(--lime2);border-color:var(--lime2)}
+.chip:disabled{opacity:.5;cursor:default}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-weight:700;font-size:14px;min-height:44px;padding:0 18px;
+  border-radius:11px;border:1px solid var(--line);color:var(--text);
+  background:var(--card2);transition:.15s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--line2)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--blue2);border-color:var(--blue2);color:#04121d}
+.btn-danger{background:color-mix(in srgb,var(--red) 14%,transparent);border-color:color-mix(in srgb,var(--red) 35%,transparent);color:var(--red)}
+.btn-ghost{border-color:var(--line);width:44px;padding:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* problems */
+.problems-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.problems-count{font-size:22px;font-weight:900;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* momentum */
+.momentum{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.mom{width:22px;height:22px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
+.mom-partial{background:color-mix(in srgb,var(--blue2) 40%,var(--card2))}
+.mom-done{background:var(--lime2);border-color:var(--lime2)}
+.mom-today{outline:2px solid var(--blue2);outline-offset:1px}
+.chip-static{
+  margin-left:auto;font-size:11.5px;font-weight:800;color:var(--lime2);
+  background:color-mix(in srgb,var(--lime2) 14%,transparent);border-radius:99px;padding:2px 9px;
+}
+
+/* weak spots */
+.flip{transform:rotate(45deg);color:var(--pink)}
+.weak-form{display:flex;gap:8px;margin-bottom:9px}
+.weak-form input{
+  flex:1;min-width:0;min-height:44px;background:var(--card2);border:1px solid var(--line);
+  border-radius:11px;color:var(--text);padding:0 13px;font:inherit;
+}
+.weak-form input:focus{outline:none;border-color:var(--blue2)}
+.weak-form .btn{width:44px;padding:0}
+.weak-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.weak-list li{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:8px 12px;font-size:13.5px;
+}
+.weak-list button{color:var(--faint);width:32px;height:32px;display:grid;place-items:center;border-radius:8px}
+.weak-list button:hover{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+
+/* up next */
+.upnext{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.upnext button{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 13px;font-size:13.5px;font-weight:600;min-height:48px;transition:.15s;text-align:left;
+}
+.upnext button:hover{border-color:var(--blue2)}
+.upnext svg{color:var(--faint);flex:none}
+
+/* ============ learn tab ============ */
+.phase-card .phase-head{width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left}
+.phase-head>div{flex:1;min-width:0;display:grid;gap:6px}
+.phase-head svg{color:var(--faint);flex:none;margin-top:4px;transition:.2s}
+.phase-head svg.rot{transform:rotate(180deg)}
+.phase-current{border-color:color-mix(in srgb,var(--lime2) 45%,transparent)}
+.phase-body{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:12px}
+.week-label{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);margin:0 0 5px}
+.week ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.day-link{
+  display:block;width:100%;text-align:left;font-size:13px;color:var(--text);
+  padding:7px 10px;border-radius:8px;min-height:40px;transition:.15s;
+}
+.day-link:hover{background:var(--card2);color:var(--blue)}
+
+/* ============ calendar ============ */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-nav h3{font-size:15.5px}
+.chip-jump{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;color:var(--blue);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{font-size:10.5px;font-weight:800;color:var(--faint);text-align:center;padding:3px 0;text-transform:uppercase}
+.cal-cell{
+  position:relative;aspect-ratio:1;border-radius:9px;background:var(--card2);
+  border:1px solid var(--line);display:grid;place-items:center;
+  font-size:12px;font-weight:600;min-height:40px;transition:.15s;
+}
+.cal-cell:hover{border-color:var(--blue2)}
+.cal-done{background:var(--lime2);border-color:var(--lime2);color:#0b0f14}
+.cal-partial{background:color-mix(in srgb,var(--blue2) 35%,var(--card2))}
+.cal-today{outline:2px solid var(--blue2);outline-offset:1px}
+.cal-out{opacity:.35}
+.cal-marker{position:absolute;top:3px;right:3px;color:var(--amber)}
+.cal-done .cal-marker{color:#0b0f14}
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.lg{width:12px;height:12px;border-radius:4px;display:inline-block;background:var(--card2);border:1px solid var(--line)}
+.lg-done{background:var(--lime2);border-color:var(--lime2)}
+.lg-partial{background:color-mix(in srgb,var(--blue2) 35%,var(--card2))}
+.lg-today{outline:2px solid var(--blue2);outline-offset:1px}
+
+/* ============ progress ============ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{padding:10px 6px;display:grid;justify-items:center;gap:3px;text-align:center;margin:0}
+.kpi svg{color:var(--blue)}
+.kpi strong{font-size:15.5px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:10.5px;color:var(--muted);font-weight:600}
+.skill-bars{display:grid;gap:9px}
+.skill-row{display:grid;grid-template-columns:76px 1fr 52px;align-items:center;gap:9px;font-size:12.5px}
+.skill-row em{font-style:normal;color:var(--muted);text-align:right;font-size:11.5px}
+.week-bars{display:flex;gap:8px;align-items:flex-end;height:110px;margin-bottom:8px}
+.week-bar-col{flex:1;display:grid;gap:5px;justify-items:center;height:100%}
+.week-bar-track{width:100%;max-width:34px;flex:1;background:var(--card2);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.week-bar{width:100%;background:var(--blue2);border-radius:7px;transition:height .5s cubic-bezier(.22,1,.36,1)}
+.week-bar.lime{background:var(--lime2)}
+.week-bar-col span{font-size:10.5px;color:var(--faint);font-weight:700}
+.forecast{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.forecast li{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
+.forecast .muted{font-weight:500}
+.next-unlock{margin:-2px 0 10px}
+.next-unlock strong{color:var(--lime2)}
+.badge-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{
+  --tier:var(--faint);
+  display:grid;justify-items:center;gap:3px;text-align:center;
+  background:var(--card2);border:1px solid var(--line);border-radius:11px;
+  padding:11px 6px;font-size:11px;font-weight:700;opacity:.42;
+}
+.badge em{font-style:normal;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--faint)}
+.badge-earned{opacity:1;border-color:var(--tier);box-shadow:inset 0 0 0 1px var(--tier)}
+.badge-earned svg{color:var(--tier)}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;margin-bottom:10px}
+.setting-row input{
+  background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--text);
+  min-height:40px;padding:0 11px;font:inherit;max-width:170px;
+}
+.setting-row input:focus{outline:none;border-color:var(--blue2)}
+
+/* ============ jobs ============ */
+.stage-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:11px;scrollbar-width:none}
+.stage-pills::-webkit-scrollbar{display:none}
+.pill{
+  flex:none;font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;
+  border:1px solid var(--line);color:var(--muted);min-height:32px;transition:.15s;
+}
+.pill-on{background:var(--blue2);border-color:var(--blue2);color:#04121d}
+.pill-off{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent)}
+.job-row{
+  display:flex;align-items:center;gap:9px;background:var(--card2);
+  border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:7px;
+}
+.job-name{font-weight:700;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job-stale{font-size:10px;font-weight:800;color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-radius:6px;padding:1px 5px;flex:none}
+.job-row select{
+  background:var(--card);border:1px solid var(--line2);border-radius:8px;color:var(--text);
+  min-height:36px;font:inherit;font-size:12.5px;font-weight:600;padding:0 6px;
+}
+.job-row .weak-list button{width:34px}
+.job-add{display:flex;gap:8px;margin-bottom:11px}
+.job-add input{
+  flex:1;min-width:0;min-height:44px;background:var(--card2);border:1px solid var(--line);
+  border-radius:11px;color:var(--text);padding:0 13px;font:inherit;
+}
+.job-add input:focus{outline:none;border-color:var(--blue2)}
+
+/* ============ tab bar ============ */
+nav.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  height:calc(var(--tabbar-h) + var(--sab));
+  padding-bottom:var(--sab);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  display:flex;
+}
+.tabs button{
+  flex:1;display:grid;justify-items:center;gap:2px;padding-top:8px;
+  font-size:10.5px;font-weight:700;color:var(--faint);transition:color .15s;
+}
+.tabs button svg{transition:transform .2s}
+.tabs button.on{color:var(--lime2)}
+.tabs button.on svg{transform:translateY(-2px)}
+
+/* ============ day sheet ============ */
+.sheet-back{
+  position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;transition:.25s;
+}
+.sheet-back.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:61;
+  max-height:86vh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--bg2);border-radius:20px 20px 0 0;border:1px solid var(--line);
+  padding:8px 16px calc(20px + var(--sab));
+  transform:translateY(102%);transition:transform .3s cubic-bezier(.22,1,.36,1);
+}
+.sheet.open{transform:none}
+.sheet-grip{width:40px;height:4px;border-radius:99px;background:var(--line2);margin:6px auto 12px}
+.sheet-close{position:absolute;top:12px;right:14px;width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:var(--card2);color:var(--muted)}
+.boss{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--pink) 12%,var(--card)),var(--card));
+  border-color:color-mix(in srgb,var(--pink) 30%,var(--line));
+}
+.boss-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.boss-stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.boss-stat strong{display:block;font-size:17px}
+.boss-stat span{font-size:11px;color:var(--muted);font-weight:600}
+.boss-verdict{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--lime2)}
+
+/* ============ toast + confetti ============ */
+.toast-wrap{position:fixed;left:0;right:0;top:calc(14px + var(--sat));z-index:80;display:grid;justify-items:center;gap:7px;pointer-events:none}
+.toast{
+  max-width:min(92vw,420px);
+  background:var(--card);color:var(--text);border:1px solid var(--line2);
+  border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:600;
+  box-shadow:var(--shadow);animation:toastin .3s cubic-bezier(.22,1,.36,1);
+}
+.toast-xp{border-color:var(--lime2);color:var(--lime2)}
+.toast-warn{border-color:var(--amber);color:var(--amber)}
+@keyframes toastin{from{opacity:0;transform:translateY(-14px) scale(.95)}to{opacity:1;transform:none}}
+.confetti-piece{
+  position:fixed;top:-14px;z-index:90;pointer-events:none;
+  animation:cfall linear forwards;
+}
+@keyframes cfall{
+  to{transform:translateY(105vh) rotate(660deg);opacity:.9}
+}
+
+@media (min-width:640px){
+  .kpi-grid{grid-template-columns:repeat(4,1fr)}
+  .badge-wall{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-row">
+    <span class="hdr-logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor" stroke="none"/></svg>
+      DE Compass
+    </span>
+    <span class="hdr-sub">
+      <span class="chip-day" id="hdrDay">Day 1</span>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle dark or light theme">
+        <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </span>
+  </div>
+  <p class="hdr-greet" id="hdrGreet"></p>
+  <div class="planbar"><i id="planbarFill" style="width:0%"></i></div>
+  <div class="warn" id="warnBanner" hidden>This browser is blocking local saving — progress will not survive a refresh. Try disabling private/restricted mode.</div>
+</header>
+
+<main id="main"></main>
+
+<nav class="tabs" id="tabbar" role="tablist" aria-label="Sections"></nav>
+
+<div class="sheet-back" id="sheetBack"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Day details"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ==========================================================================
+   DE COMPASS 2.0 — single-file study game. All data stays on this device.
+   ========================================================================== */
+'use strict';
+
+/* ---------------- curriculum data (179 days, 6 phases) ---------------- */
+const PHASES = [
+  {id:'sql',name:'Advanced SQL',skill:'sql',color:'#0ea5e9',start:1,end:30,
+   goal:'Go from "can write a query" to "can be handed a gnarly table and get answers out of it".',
+   weeks:[
+    'Week 1 · Days 1–7 — SELECT, WHERE, ORDER BY, joins (inner/left/right/full, self, anti, many-to-many) + weekly review.',
+    'Week 2 · Days 8–14 — Aggregation, conditional aggregation, subqueries & correlated subqueries + weekly review.',
+    'Week 3 · Days 15–21 — CTEs & recursive CTEs, window functions (ranking, LAG/LEAD, frames, NTILE) + weekly review.',
+    'Week 4 · Days 22–28 — Gaps & islands, sessionization, dates, ROLLUP/grouping sets, set ops, NULL semantics + weekly review.',
+    'Week 5 · Days 29–30 — Indexes, EXPLAIN & query tuning, data modelling (normal forms → analytics schemas), phase checkpoint.'],
+   resources:[
+    ['SQLBolt','https://sqlbolt.com','course','Interactive lessons from zero — best first pass at every SQL concept.'],
+    ['Mode SQL Tutorial','https://mode.com/sql-tutorial','lesson','Clear write-ups for window functions and analytics SQL.'],
+    ['SQLZoo','https://sqlzoo.net','practice','Quick drills per topic, great for warm-ups.'],
+    ['PG Exercises','https://pgexercises.com','practice','One database, 100+ escalating questions.'],
+    ['StrataScratch','https://www.stratascratch.com','practice','Real company SQL questions — filter by difficulty.'],
+    ['DataLemur','https://datalemur.com','practice','FAANG-style SQL interview questions with solutions.'],
+    ['LeetCode Database','https://leetcode.com/problemset/database','practice','Graded problems; the free list covers every core pattern.'],
+    ['PostgreSQL Docs','https://www.postgresql.org/docs/current/tutorial-window.html','docs','The reference for window frames and semantics.']]},
+  {id:'pyspark',name:'PySpark Core',skill:'pyspark',color:'#f59e0b',start:31,end:60,
+   goal:'Own the DataFrame API, understand what Spark does under the hood, and stop fearing shuffles.',
+   weeks:[
+    'Week 1 · Days 31–37 — Spark architecture, DataFrames, column expressions, filtering, aggregations + weekly review.',
+    'Week 2 · Days 38–44 — Joins & broadcast joins, Spark window functions, file formats (Parquet/CSV/JSON/ORC), schemas + weekly review.',
+    'Week 3 · Days 45–51 — Partitioned writes, shuffles, Spark UI, skew & salting, caching + weekly review.',
+    'Week 4 · Days 52–58 — UDFs vs pandas UDFs, bad-data cleaning, incremental loads, testing, structuring & parameterising jobs + weekly review.',
+    'Week 5 · Days 59–60 — Project: rebuild your migration job (3 parts), phase checkpoint.'],
+   resources:[
+    ['PySpark Docs','https://spark.apache.org/docs/latest/api/python/index.html','docs','The DataFrame API reference you will keep coming back to.'],
+    ['Spark By Examples','https://sparkbyexamples.com/pyspark','lesson','Short, task-shaped examples for nearly every function.'],
+    ['Databricks Community Edition','https://community.cloud.databricks.com','tool','Free real Spark cluster to run your practice on.'],
+    ['Learning Spark (free ebook)','https://www.databricks.com/p/ebook/learning-spark-from-oreilly','course','Read the shuffles & joins chapters.'],
+    ['Spark SQL Guide','https://spark.apache.org/docs/latest/sql-programming-guide.html','docs','Performance tuning section maps straight to your Spark UI days.']]},
+  {id:'snowflake',name:'Snowflake Performance',skill:'snowflake',color:'#22c55e',start:61,end:90,
+   goal:'Know why a warehouse burns credits, why a query scans 5 GB, and how to fix both.',
+   weeks:[
+    'Week 1 · Days 61–67 — Architecture & warehouses, COPY INTO & stages, VARIANT/JSON/LATERAL FLATTEN + weekly review.',
+    'Week 2 · Days 68–74 — Micro-partitions & clustering, query profile, caching, tuning + weekly review.',
+    'Week 3 · Days 75–81 — Cost control & resource monitors, streams, tasks & DAGs, MERGE + weekly review.',
+    'Week 4 · Days 82–88 — SCD Type 2, time travel, cloning, RBAC, masking policies, Snowpipe, serverless pricing + weekly review.',
+    'Week 5 · Days 89–90 — Mini warehouse project (2 parts), phase checkpoint.'],
+   resources:[
+    ['Snowflake Docs','https://docs.snowflake.com','docs','Official reference; the key concepts pages are excellent.'],
+    ['Snowflake Quickstarts','https://quickstarts.snowflake.com','lesson','Hands-on guided labs — do the JSON and performance ones.'],
+    ['Snowflake Learning Portal','https://learn.snowflake.com','course','Free badges & micro-courses for each topic.'],
+    ['Free Trial Account','https://signup.snowflake.com','tool','Trial credits so every exercise runs on a real warehouse.']]},
+  {id:'airflow',name:'Airflow',skill:'airflow',color:'#38bdf8',start:91,end:120,
+   goal:'Turn pipelines into DAGs that schedule, retry, alert and survive real life.',
+   weeks:[
+    'Week 1 · Days 91–97 — DAG concepts, architecture, first DAG, operators, dependencies + weekly review.',
+    'Week 2 · Days 98–104 — Scheduling & catchup, retries & SLAs, backfills, XComs, connections & hooks + weekly review.',
+    'Week 3 · Days 105–111 — Sensors, branching, idempotency, alerting, Airflow + Snowflake, Airflow + Spark + weekly review.',
+    'Week 4 · Days 112–118 — Testing DAGs, best practices, 5-part full pipeline build, deployment with Docker + weekly review.',
+    'Week 5 · Days 119–120 — Production monitoring, phase checkpoint.'],
+   resources:[
+    ['Airflow Docs','https://airflow.apache.org/docs','docs','Core concepts + scheduler pages before writing DAGs.'],
+    ['Astronomer Guides','https://www.astronomer.io/guides','lesson','The best practical DAG patterns on the internet.'],
+    ['Airflow Example DAGs','https://github.com/apache/airflow/tree/main/dev/example_dags','tool','Reference DAGs to copy structure from.'],
+    ['DataTalks.Club Zoomcamp','https://datatalks.club/slack.html','course','Free data engineering zoomcamp has a full Airflow module.']]},
+  {id:'projects',name:'Projects & Modelling',skill:'projects',color:'#a3e635',start:121,end:150,
+   goal:'Ship one flagship end-to-end pipeline plus a portfolio that recruiters can actually read.',
+   weeks:[
+    'Week 1 · Days 121–127 — Star schemas, project part 1: ingestion & cleaning + weekly review.',
+    'Week 2 · Days 128–134 — Project parts 2–3: dimensions & facts, incremental logic, data quality + weekly review.',
+    'Week 3 · Days 135–141 — Project parts 4–5: orchestration & tests, Git workflow, README, diagrams + weekly review.',
+    'Week 4 · Days 142–148 — CI, second smaller project, portfolio curation, metrics layer, performance & cost passes + weekly review.',
+    'Week 5 · Days 149–150 — Demo recording, case study, phase checkpoint.'],
+   resources:[
+    ['Kaggle Datasets','https://www.kaggle.com/datasets','tool','Real messy data for the flagship project.'],
+    ['draw.io','https://app.diagrams.net','tool','Architecture and ER diagrams for the README.'],
+    ['Great Expectations','https://docs.greatexpectations.io','lesson','The data-quality layer for the pipeline.'],
+    ['dbt Learn','https://learn.getdbt.com','course','Free courses — the modelling content transfers directly.']]},
+  {id:'interview',name:'Interviews & Offers',skill:'interview',color:'#f472b6',start:151,end:179,
+   goal:'Convert the last 179 days into offers — target: 15 LPA by June.',
+   weeks:[
+    'Week 1 · Days 151–157 — Interview landscape, resume rewrite, LinkedIn, timed SQL & PySpark rounds + weekly review.',
+    'Week 2 · Days 158–164 — Timed Snowflake/Airflow/modelling rounds, batch & streaming system design + weekly review.',
+    'Week 3 · Days 165–171 — Cost-conscious design, STAR stories, mock interview 1, application batch 1 + weekly review.',
+    'Week 4 · Days 172–178 — Application batch 2, salary research & negotiation, notice-period planning, final drills, full mock loop, rest day.',
+    'Final · Day 179 — Final checkpoint: the plan is done.'],
+   resources:[
+    ['DataLemur','https://datalemur.com','practice','Timed SQL rounds mirror these.'],
+    ['StrataScratch','https://www.stratascratch.com','practice','Company-tagged questions for mock rounds.'],
+    ['Pramp','https://www.pramp.com','tool','Free peer mock interviews.'],
+    ['Tech Interview Handbook','https://www.techinterviewhandbook.org','lesson','STAR stories and negotiation guidance.'],
+    ['LeetCode','https://leetcode.com','practice','Light-touch Python drills for the coding screen.']]}
+];
+
+const TOPICS = {
+sql:[
+ ['Setup: install PostgreSQL/DBeaver, SELECT basics'],['WHERE, ORDER BY, LIMIT, DISTINCT'],['INNER JOIN + multi-table joins'],
+ ['LEFT / RIGHT / FULL OUTER JOIN'],['Self joins & anti-joins (NOT EXISTS)'],['Many-to-many joins (junction tables)'],
+ ['Weekly review + drill your weakest join','review'],['GROUP BY, HAVING, aggregate functions'],['Conditional aggregation (CASE inside SUM)'],
+ ['Subqueries in WHERE & FROM'],['Correlated subqueries'],['Drill day: mixed aggregation problems'],
+ ['Weekly review + drill your weakest topic','review'],['CTEs — readability with WITH'],['Recursive CTEs (org charts, hierarchies)'],
+ ['Window functions: ROW_NUMBER, RANK, DENSE_RANK'],['LAG / LEAD — previous & next rows'],['Window frames & NTILE'],
+ ['Drill day: window function gauntlet'],['Weekly review + drill windows','review'],
+ ['Gaps & islands: start of group'],['Sessionization with LAG'],['Date functions & weekly buckets'],['Drill day: date-heavy problem set'],
+ ['ROLLUP & GROUPING SETS'],['Set operations + NULL semantics'],['Indexes: B-tree, composite & partial'],['EXPLAIN & reading query plans'],
+ ['Query tuning + data modelling (normal forms → star schemas)'],['Phase checkpoint: timed SQL capstone exam','checkpoint']],
+pyspark:[
+ ['Spark architecture: driver, executors, jobs'],['Partitions & data locality'],['SparkSession & your first DataFrame'],
+ ['Reading CSV & inspecting schemas'],['select, withColumn, column expressions'],['filter, where & conditions'],
+ ['Weekly review + run yesterday in Spark','review'],['Aggregations: groupBy, agg functions'],['groupBy multiple keys & pivot'],
+ ['Joins in Spark + broadcast joins'],['Drill day: port 3 SQL joins to Spark'],['Window functions in Spark'],
+ ['Weekly review + windows drill','review'],['File formats: Parquet vs CSV vs JSON vs ORC'],['Defining schemas explicitly'],
+ ['Writing partitioned Parquet output'],['Drill day: ETL of a raw dataset to Parquet'],['Weekly review + file format quiz','review'],
+ ['Shuffles: what triggers them'],['Reading the Spark UI (jobs, stages, tasks)'],['Data skew: spotting it'],['Salting to fix skew'],
+ ['Caching & persistence levels'],['Weekly review + optimize a slow job','review'],['UDFs vs pandas UDFs'],
+ ['Bad data: nulls, dupes, malformed rows'],['Incremental loads: watermarks & dedupe on write'],['Testing PySpark jobs'],
+ ['Project: rebuild your migration job (3 parts)'],['Phase checkpoint: PySpark capstone','checkpoint']],
+snowflake:[
+ ['Snowflake architecture: cloud & layers'],['Warehouses: sizes & scaling'],['COPY INTO from stages'],['Internal vs external stages'],
+ ['VARIANT & loading JSON'],['LATERAL FLATTEN over JSON arrays'],['Weekly review + JSON lab','review'],
+ ['Micro-partitions & pruning'],['Clustering keys: when needed'],['Query profile: reading the plan'],['Caching: result & local disk'],
+ ['Tuning: join strategies & spillage'],['Weekly review + profile audit','review'],['Cost control: credit accounting'],
+ ['Resource monitors & auto-suspend'],['Streams: tracking changes'],['Tasks & DAGs of tasks'],['MERGE for incremental upserts'],
+ ['Drill day: stream + task pipeline'],['Weekly review + MERGE drill','review'],['Time travel & undrop'],['Zero-copy cloning'],
+ ['RBAC: roles & grants'],['Masking policies'],['Snowpipe & serverless pricing'],['Mini project: warehouse (2 parts)'],
+ ['Weekly review + mini project','review'],['SCD Type 2 end-to-end'],['Drill day: cost & performance audit'],
+ ['Phase checkpoint: Snowflake capstone','checkpoint']],
+airflow:[
+ ['DAGs: what they are & are not'],['Airflow architecture: scheduler/webserver/workers'],['Your first DAG (hello world)'],
+ ['Operators: Bash, Python, SQL'],['Task dependencies (>>, set_upstream)'],['Scheduling & catchup semantics'],
+ ['Weekly review + first DAG polish','review'],['Retries & failure handling'],['SLAs & timeouts'],['Backfills & clear/run states'],
+ ['XComs: passing data between tasks'],['Connections & hooks'],['Drill day: hook up Postgres via hooks'],['Weekly review + scheduling quiz','review'],
+ ['Sensors: waiting on external state'],['Branching (BranchPythonOperator)'],['Idempotency & safe re-runs'],['Alerting & callbacks'],
+ ['Airflow + Snowflake & Airflow + Spark'],['Weekly review + integration drill','review'],['Testing DAGs (dag integrity, pytest)'],
+ ['Best practices: task fatness, top-level code'],['Pipeline project part 1: skeleton & extract'],['Pipeline project part 2: load & validate'],
+ ['Pipeline project part 3: transform'],['Pipeline project part 4: orchestrate all'],['Weekly review + project check-in','review'],
+ ['Pipeline project part 5: tests & docs'],['Deploying with Docker + production monitoring'],['Phase checkpoint: Airflow capstone','checkpoint']],
+projects:[
+ ['Star schema deep dive'],['Flagship project: pick data & scope'],['Ingestion layer: land raw data'],['Cleaning layer: rules & expectations'],
+ ['Weekly review + ingestion check','review'],['Dimension tables (SCD2 again)'],['Fact tables & grain decisions'],['Incremental logic end-to-end'],
+ ['Data quality: Great Expectations suite'],['Weekly review + quality suite','review'],['Orchestrate in Airflow'],['Tests for the pipeline'],
+ ['Git workflow: branches, PRs, history'],['README that sells the project'],['Weekly review + README pass','review'],
+ ['Diagrams: architecture & ER + CI (GitHub Actions)'],['Second project: pick & build core'],['Portfolio curation (GitHub profile)'],
+ ['Metrics layer: defining KPIs'],['Performance pass: queries & costs'],['Weekly review + perf/cost log','review'],
+ ['Record a 3-min demo video'],['Write the case study post'],['Second smaller project: ship it'],['Weekly review + portfolio polish','review'],
+ ['Performance & cost pass on both projects'],['Resume bullets from your projects'],['Case study + demo final cut'],
+ ['Mock walkthrough of the flagship project'],['Phase checkpoint: portfolio ship day','checkpoint']],
+interview:[
+ ['Map the DE interview landscape'],['Resume rewrite: bullets that score'],['LinkedIn profile overhaul'],['Timed SQL round (4 q / 25 min)'],
+ ['Timed PySpark round'],['Timed Snowflake round'],['Weekly review + timing fixes','review'],['Timed Airflow round'],['Timed data-modelling round'],
+ ['System design: batch pipelines'],['System design: streaming intro'],['System design: cost-conscious design'],['Weekly review + 2 full designs','review'],
+ ['STAR stories: write & rehearse 6'],['Mock interview #1 (Pramp/peer)'],['Mock debrief & fix list'],['Application batch 1 (send 10)'],
+ ['Weekly review + follow-ups','review'],['Salary research (15 LPA target)'],['Negotiation scripts & anchors'],['Application batch 2 (send 15)'],
+ ['Notice-period planning'],['Weekly review + pipeline check','review'],['Final drills: weakest topic #1'],['Final drills: weakest topic #2'],
+ ['Full mock loop (all rounds)'],['Rest day: no studying'],['Weekly review + offer strategy','review'],
+ ['Final checkpoint: plan complete','checkpoint']]
+};
+
+const DAYS = [];
+for (const [phase, topics] of Object.entries(TOPICS)) {
+  for (const [topic, kind] of topics) DAYS.push({ phase, topic, kind });
+}
+const TOTAL_DAYS = DAYS.length; // 179
+
+const phaseFor = d => PHASES.find(p => d >= p.start && d <= p.end) || PHASES[PHASES.length - 1];
+const dayFor = d => DAYS[d - 1] || DAYS[0];
+
+const MISSION_META = {
+  learn:   {label:'Learn',    minutes:45, xp:30, hint:'the concept to study'},
+  practice:{label:'Practice', minutes:45, xp:30, hint:'problems to solve'},
+  build:   {label:'Build',    minutes:30, xp:25, hint:'write it, run it, break it, fix it'},
+  review:  {label:'Review',   minutes:20, xp:15, hint:'20-min recap, 3 takeaways, log weak spots'}
+};
+const BLOCKS = ['learn','practice','build','review'];
+const DAY_BONUS_XP = 50;
+const TIMER_PRESETS = [25,45,60,90];
+const WEEKLY_TARGET_MINUTES = 600;
+
+/* ---------------- game rules ---------------- */
+const LEVELS = [
+  [1,'Intern',0],[2,'Query Rookie',300],[3,'Join Journeyman',800],[4,'Aggregate Ace',1500],
+  [5,'Window Wizard',2400],[6,'Spark Wielder',3500],[7,'Shuffle Tamer',4800],[8,'Warehouse Smith',6300],
+  [9,'DAG Whisperer',8000],[10,'Pipeline Architect',10000],[11,'Warehouse Architect',12500],
+  [12,'Data Sage',15500],[13,'DE Legend',19000]
+];
+const levelForXp = xp => { let l = LEVELS[0]; for (const v of LEVELS) if (xp >= v[2]) l = v; return l; };
+const nextLevelForXp = xp => LEVELS.find(v => v[2] > xp) || null;
+const comboMultiplier = comboDays => 1 + Math.min(Math.floor(comboDays / 3), 5) * 0.1;
+
+const QUEST_POOL = [
+  ['missionsByNoon','Finish the first mission before noon',1,40,''],
+  ['focusedMinutes','Log 100 focused minutes',100,50,'min'],
+  ['problems','Solve 10 problems',10,45,''],
+  ['missionsAll','Complete all 4 missions',4,60,''],
+  ['timerCompleted','Finish a timer without cancelling',1,35,''],
+  ['weakSpotAdded','Add a weak spot',1,30,'']
+];
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function questsForDate(dateKey){
+  let k = hashStr(dateKey); const used = new Set(); const out = [];
+  while (out.length < 3){
+    const idx = k % QUEST_POOL.length;
+    k = (Math.floor(k / 7) + idx * 131 + 17) >>> 0;
+    if (!used.has(idx)){ used.add(idx); out.push(QUEST_POOL[idx]); }
+  }
+  return out;
+}
+
+const QUOTES = [
+  ['Ship the query, then perfect it.','Done SQL beats elegant SQL.'],
+  ['Small files today, big pipeline tomorrow.','Every partition counts.'],
+  ['The query profile never lies.','Go look at the scan.'],
+  ['A DAG a day keeps firefighting away.','Idempotency is self-care.'],
+  ['Break it, read the error, fix it.','That loop IS the lesson.'],
+  ['One window function a day keeps rank() fears away.','Frames are friends.'],
+  ['Data models are promises. Keep them small.','Grain first, always.'],
+  ['Skew is just data asking for a salt shaker.','Spread the load.'],
+  ['Slow warehouse? Check the prune.','Micro-partitions matter.'],
+  ['You do not rise to goals, you fall to systems.','This plan is the system.'],
+  ['Recursion is just a CTE that believes in itself.','Base case + step.'],
+  ['Clean data is a habit, not a phase.','Validate early.'],
+  ['The streak is the win.','Show up again today.'],
+  ['Fifteen LPA starts with today\u2019s 140 minutes.','Keep your eyes on June.'],
+  ['Backfills forgive. Design for them.','Catchup on, anxiety off.'],
+  ['Read the EXPLAIN before the rewrite.','Measure, then tune.'],
+  ['Your portfolio is your louder resume.','Ship the demo.'],
+  ['Shuffles are expensive; so is not learning them.','Open the Spark UI.'],
+  ['Interviews are recalls of things you already built.','Trust the reps.'],
+  ['Legacy you is cheering for present you.','Finish the fourth mission.']
+];
+const powerUpForDate = k => QUOTES[hashStr(k + 'pq') % QUOTES.length];
+
+const BADGES = [
+  ['first-blood','First Blood','bronze','Complete Day 1', s => s.daysDone >= 1, s => `${Math.min(s.daysDone,1)}/1 days`],
+  ['week-one','Week One Wonder','bronze','Complete 7 days', s => s.daysDone >= 7, s => `${s.daysDone}/7 days`],
+  ['early-spark','Early Spark','bronze','Reach level 3', s => s.level >= 3, s => `Level ${s.level}/3`],
+  ['timer-novice','Timer Novice','bronze','Finish 5 focus timers', s => s.timersCompleted >= 5, s => `${s.timersCompleted}/5 timers`],
+  ['weak-hunter','Weak-Spot Hunter','bronze','Log 5 weak spots', s => s.weakSpotsLogged >= 5, s => `${s.weakSpotsLogged}/5 logged`],
+  ['problem-50','Problem Solver','bronze','Log 50 problems', s => s.problems >= 50, s => `${s.problems}/50 problems`],
+  ['streak-3','Warming Up','bronze','3-day streak', s => s.maxStreak >= 3, s => `${s.maxStreak}/3 streak`],
+  ['boss-novice','Boss Novice','bronze','Win 1 boss battle', s => s.bossWins >= 1, s => `${s.bossWins}/1 boss`],
+  ['month-one','Month One','silver','Complete 30 days', s => s.daysDone >= 30, s => `${s.daysDone}/30 days`],
+  ['unstoppable','Unstoppable','silver','14-day streak', s => s.maxStreak >= 14, s => `${s.maxStreak}/14 streak`],
+  ['century-minutes','Century Hours','silver','Log 100 hours', s => s.totalMinutes >= 6000, s => `${Math.round(s.totalMinutes/60)}/100 hrs`],
+  ['problem-500','Problem Machine','silver','Log 500 problems', s => s.problems >= 500, s => `${s.problems}/500 problems`],
+  ['wizard','Window Wizard','silver','Reach level 5', s => s.level >= 5, s => `Level ${s.level}/5`],
+  ['boss-hunter','Boss Hunter','silver','Win 5 boss battles', s => s.bossWins >= 5, s => `${s.bossWins}/5 boss`],
+  ['timer-adept','Deep Worker','silver','Finish 25 focus timers', s => s.timersCompleted >= 25, s => `${s.timersCompleted}/25 timers`],
+  ['streak-30','Iron Will','silver','30-day streak', s => s.maxStreak >= 30, s => `${s.maxStreak}/30 streak`],
+  ['halfway-hero','Halfway Hero','gold','Complete 90 days', s => s.daysDone >= 90, s => `${s.daysDone}/90 days`],
+  ['grandmaster','Grandmaster','gold','Log 2000 problems', s => s.problems >= 2000, s => `${s.problems}/2000 problems`],
+  ['century-club','Century Club','gold','Log 100 hours of focus', s => s.totalMinutes >= 6000, s => `${Math.round(s.totalMinutes/60)}/100 hrs`],
+  ['boss-conqueror','Boss Conqueror','gold','Win 20 boss battles', s => s.bossWins >= 20, s => `${s.bossWins}/20 boss`],
+  ['de-legend','DE Legend','gold','Reach level 13', s => s.level >= 13, s => `Level ${s.level}/13`],
+  ['offer-landed','Offer Landed','gold','Move a company to Offer', s => s.offerLanded, null],
+  ['plan-slayer','Plan Slayer','gold','Complete all 179 days', s => s.planDone, s => `${s.daysDone}/179 days`]
+];
+
+/* ---------------- state & storage ---------------- */
+const SAVE_KEY = 'de-compass-2';
+const OLD_SAVE_KEY = 'de-compass-v3';
+const STAGES = ['Wishlist','Applied','Screen','Interview','Offer','Rejected'];
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function dateKey(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+const todayKey = () => dateKey(new Date());
+function keyToDate(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(d, n){ const c = new Date(d); c.setDate(c.getDate()+n); return c; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function fmtHours(min){ const h = Math.floor(min/60), m = min%60; return h > 0 ? `${h}h ${m}m` : `${m}m`; }
+function fmtDate(k){ return keyToDate(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); }
+
+function defaultState(){
+  return {
+    v:2, day1Date:todayKey(), xp:0, days:{},
+    minutesByDate:{}, problemsByDate:{}, missionsByDate:{},
+    questsDoneByDate:{}, flagsByDate:{}, timersByDate:{},
+    streak:0, bestStreak:0, comboBase:0, lastStreakDate:'', shields:0, shieldUsedOn:[], bossWins:0,
+    weakSpots:[], weakSpotsLogged:0, timersCompleted:0,
+    hoursBySkill:{sql:0,pyspark:0,snowflake:0,airflow:0,projects:0,interview:0},
+    companies:[], settings:{dailyTargetMin:140, autoLog:true}
+  };
+}
+
+function sanitize(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.xp !== 'number' || typeof raw.day1Date !== 'string') return null;
+  const d = defaultState();
+  const s = Object.assign(d, raw);
+  s.v = 2;
+  s.days = raw.days || {};
+  for (const k of ['minutesByDate','problemsByDate','missionsByDate','questsDoneByDate','flagsByDate','timersByDate'])
+    s[k] = raw[k] || {};
+  s.hoursBySkill = Object.assign({sql:0,pyspark:0,snowflake:0,airflow:0,projects:0,interview:0}, raw.hoursBySkill || {});
+  s.settings = Object.assign({dailyTargetMin:140, autoLog:true}, raw.settings || {});
+  s.weakSpots = Array.isArray(raw.weakSpots) ? raw.weakSpots : [];
+  s.shieldUsedOn = Array.isArray(raw.shieldUsedOn) ? raw.shieldUsedOn.filter(x => typeof x === 'string') : [];
+  s.companies = Array.isArray(raw.companies) ? raw.companies : [];
+  return s;
+}
+
+let storageBroken = false;
+function loadState(){
+  try {
+    const mine = localStorage.getItem(SAVE_KEY);
+    if (mine){ const s = sanitize(JSON.parse(mine)); if (s) return {state:s, importedFromOld:false}; }
+    const old = localStorage.getItem(OLD_SAVE_KEY);
+    if (old){
+      const p = JSON.parse(old);
+      if (p && (p.days || typeof p.xp === 'number')){
+        const s = defaultState();
+        if (p.day1Date) s.day1Date = p.day1Date;
+        if (typeof p.xp === 'number') s.xp = p.xp;
+        if (p.minutesByDate) s.minutesByDate = p.minutesByDate;
+        if (p.problemsByDate) s.problemsByDate = p.problemsByDate;
+        if (typeof p.streak === 'number') s.streak = p.streak;
+        if (typeof p.bestStreak === 'number') s.bestStreak = p.bestStreak;
+        if (typeof p.bossWins === 'number') s.bossWins = p.bossWins;
+        if (Array.isArray(p.weakSpots)) s.weakSpots = p.weakSpots;
+        if (Array.isArray(p.companies)) s.companies = p.companies;
+        if (p.settings) s.settings = Object.assign(s.settings, p.settings);
+        if (p.days && typeof p.days === 'object'){
+          for (const [dayStr, v] of Object.entries(p.days)){
+            const n = Number(dayStr);
+            if (!Number.isFinite(n) || !v) continue;
+            const ds = {blocks:{learn:false,practice:false,build:false,review:false}, minutes:v.minutes||0, problems:v.problems||0};
+            if (v.completed) ds.blocks = {learn:true,practice:true,build:true,review:true};
+            s.days[n] = ds;
+          }
+        }
+        s.weakSpotsLogged = s.weakSpots.length;
+        return {state:s, importedFromOld:true};
+      }
+    }
+  } catch(e){ storageBroken = true; }
+  return {state:defaultState(), importedFromOld:false};
+}
+function saveState(s){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; }
+  catch(e){ storageBroken = true; return false; }
+}
+function downloadBackup(s){
+  const blob = new Blob([JSON.stringify(s,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `de-compass-backup-${todayKey()}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+function restoreBackup(json){
+  const s = sanitize(JSON.parse(json));
+  if (!s) throw new Error('Not a DE Compass backup file');
+  return s;
+}
+
+/* ---------------- derived stats ---------------- */
+function currentDayOn(s, k){
+  const d1 = keyToDate(s.day1Date); d1.setHours(0,0,0,0);
+  const now = keyToDate(k); now.setHours(0,0,0,0);
+  return Math.max(1, Math.round((now - d1) / 86400000) + 1);
+}
+const currentDay = s => currentDayOn(s, todayKey());
+const dayBlocks = (s, n) => (s.days[n] && s.days[n].blocks) || {learn:false,practice:false,build:false,review:false};
+const dayDoneCount = (s, n) => BLOCKS.filter(b => dayBlocks(s,n)[b]).length;
+const isDayComplete = (s, n) => dayDoneCount(s, n) === 4;
+function totalDaysDone(s){ let n = 0; for (let d = 1; d <= TOTAL_DAYS; d++) if (isDayComplete(s,d)) n++; return n; }
+const sumByDate = obj => Object.values(obj).reduce((a,b) => a+b, 0);
+function last14(s){
+  const out = [], t = todayKey();
+  for (let i = 13; i >= 0; i--){
+    const k = dateKey(addDays(keyToDate(t), -i));
+    const n = currentDayOn(s, k);
+    out.push({key:k, done:isDayComplete(s,n), partial:dayDoneCount(s,n) > 0 && !isDayComplete(s,n), isToday:i === 0});
+  }
+  return out;
+}
+function nextIncompleteDays(s, count){
+  const out = [];
+  for (let d = currentDay(s); d <= TOTAL_DAYS && out.length < count; d++) if (!isDayComplete(s,d)) out.push(d);
+  return out;
+}
+function badgeStats(s){
+  return {
+    daysDone:totalDaysDone(s), streak:s.streak, maxStreak:s.bestStreak,
+    totalMinutes:sumByDate(s.minutesByDate), problems:sumByDate(s.problemsByDate),
+    level:levelForXp(s.xp)[0], bossWins:s.bossWins, weakSpotsLogged:s.weakSpotsLogged,
+    timersCompleted:s.timersCompleted, planDone:totalDaysDone(s) >= TOTAL_DAYS,
+    offerLanded:s.companies.some(c => c.stage === 'Offer')
+  };
+}
+
+/* ---------------- toast & confetti ---------------- */
+const toastWrap = document.getElementById('toastWrap');
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' toast-' + kind : '');
+  el.textContent = msg;
+  toastWrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 320); }, 2400);
+}
+function confetti(count = 90){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#a3e635','#22c55e','#0ea5e9','#f59e0b','#f472b6','#eab308'];
+  for (let i = 0; i < count; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const size = 6 + Math.random()*8;
+    el.style.cssText = `left:${Math.random()*100}vw;background:${colors[i%colors.length]};width:${size}px;height:${size*(Math.random() > .5 ? 1 : .45)}px;animation-delay:${Math.random()*.3}s;animation-duration:${2.2+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+}
+
+/* ---------------- app state ---------------- */
+let S, today, day, phase, quests, prevLevel, prevBadges, currentTab = 'today';
+let timer = {left:25*60, preset:25, running:false, iv:null};
+let calOffset = 0, jobFilter = 'All';
+
+function questProgress(qid){
+  const prog = S.questsDoneByDate[today] || [];
+  if (prog.includes(qid)) return {p:1, done:true};
+  switch(qid){
+    case 'missionsByNoon': return {p:((S.flagsByDate[today]||{}).beforeNoon) ? 1 : 0, done:false};
+    case 'missionsAll':    return {p:dayDoneCount(S, day), done:false};
+    case 'weakSpotAdded':  return {p:((S.flagsByDate[today]||{}).weakSpot) ? 1 : 0, done:false};
+    case 'timerCompleted': return {p:S.timersByDate[today] || 0, done:false};
+    default: return {p:0, done:false};
+  }
+}
+function checkQuests(){
+  const claimed = new Set(S.questsDoneByDate[today] || []);
+  for (const [qid, label, target, xp] of quests){
+    if (claimed.has(qid)) continue;
+    const {p} = questProgress(qid);
+    if (p >= target){
+      claimed.add(qid);
+      S.xp += xp;
+      S.questsDoneByDate[today] = [...claimed];
+      toast(`Quest complete: ${label} (+${xp} XP)`, 'xp');
+      confetti(40);
+    }
+  }
+}
+function persist(){
+  if (!saveState(S)){
+    document.getElementById('warnBanner').hidden = false;
+  } else {
+    document.getElementById('warnBanner').hidden = storageBroken;
+  }
+}
+function commit(){
+  checkQuests();
+  const lv = levelForXp(S.xp);
+  if (lv[0] > prevLevel){
+    prevLevel = lv[0];
+    toast(`Level up: Level ${lv[0]} — ${lv[1]}!`, 'xp');
+    confetti();
+  }
+  const bs = badgeStats(S);
+  for (const [id, name, , , check] of BADGES){
+    if (!prevBadges.has(id) && check(bs)){
+      toast(`Badge earned: ${name}`, 'xp');
+      confetti();
+    }
+  }
+  prevBadges = new Set(BADGES.filter(b => b[4](bs)).map(b => b[0]));
+  persist();
+  render();
+}
+
+/* ---------------- actions ---------------- */
+function toggleBlock(dayN, block){
+  const ds = S.days[dayN] || {blocks:{learn:false,practice:false,build:false,review:false}, minutes:0, problems:0};
+  const wasComplete = BLOCKS.every(b => ds.blocks[b]);
+  const xpMap = {learn:30, practice:30, build:25, review:15};
+  ds.blocks = {...ds.blocks, [block]: !ds.blocks[block]};
+  const isComplete = BLOCKS.every(b => ds.blocks[b]);
+  let xpDelta = 0;
+  if (ds.blocks[block] && !wasComplete){
+    xpDelta = xpMap[block];
+    S.missionsByDate[today] = (S.missionsByDate[today] || 0) + 1;
+  } else if (!ds.blocks[block] && wasComplete){
+    xpDelta = -xpMap[block];
+    S.missionsByDate[today] = Math.max(0, (S.missionsByDate[today] || 0) - 1);
+  }
+  if (isComplete && !wasComplete){
+    xpDelta += DAY_BONUS_XP;
+    S.comboBase = (S.comboBase || 0) + 1;
+    if (S.lastStreakDate !== today){
+      S.lastStreakDate = today;
+      S.streak++;
+      S.bestStreak = Math.max(S.bestStreak, S.streak);
+    }
+    toast(`Day ${dayN} complete! +${DAY_BONUS_XP} XP bonus`, 'xp');
+    confetti();
+    if (dayN === day && new Date().getHours() < 12){
+      S.flagsByDate[today] = Object.assign({}, S.flagsByDate[today], {beforeNoon:true});
+    }
+  }
+  ds.completedOn = isComplete ? today : ds.completedOn;
+  S.days[dayN] = ds;
+  S.xp = Math.max(0, S.xp + xpDelta);
+  commit();
+}
+function logMinutes(mins){
+  const skill = phase.skill;
+  const ds = S.days[day] || {blocks:{learn:false,practice:false,build:false,review:false}, minutes:0, problems:0};
+  ds.minutes += mins;
+  S.days[day] = ds;
+  S.minutesByDate[today] = (S.minutesByDate[today] || 0) + mins;
+  S.hoursBySkill[skill] = (S.hoursBySkill[skill] || 0) + mins;
+  S.xp += Math.round(mins / 5);
+  commit();
+}
+function logProblems(n){
+  const ds = S.days[day] || {blocks:{learn:false,practice:false,build:false,review:false}, minutes:0, problems:0};
+  ds.problems += n;
+  S.days[day] = ds;
+  S.problemsByDate[today] = (S.problemsByDate[today] || 0) + n;
+  S.xp += n * 2;
+  commit();
+}
+function completeTimer(){
+  stopTimer(false);
+  const mins = timer.preset;
+  const skill = phase.skill;
+  const ds = S.days[day] || {blocks:{learn:false,practice:false,build:false,review:false}, minutes:0, problems:0};
+  ds.minutes += mins;
+  S.days[day] = ds;
+  S.timersCompleted++;
+  S.timersByDate[today] = (S.timersByDate[today] || 0) + 1;
+  S.minutesByDate[today] = (S.minutesByDate[today] || 0) + mins;
+  S.hoursBySkill[skill] = (S.hoursBySkill[skill] || 0) + mins;
+  S.xp += Math.round((mins / 5) * 1.5);
+  toast(`Timer complete — ${mins} focused minutes banked (+1.5x XP)`, 'xp');
+  confetti(40);
+  commit();
+}
+function cancelTimer(){
+  stopTimer(true);
+  toast('Timer cancelled — no XP this time', 'warn');
+  render();
+}
+function stopTimer(reset){
+  if (timer.iv){ clearInterval(timer.iv); timer.iv = null; }
+  timer.running = false;
+  if (reset) timer.left = timer.preset * 60;
+}
+function startTimer(){
+  timer.left = timer.preset * 60;
+  timer.running = true;
+  timer.iv = setInterval(() => {
+    timer.left--;
+    const clock = document.getElementById('timerClock');
+    const arc = document.getElementById('timerArc');
+    if (clock){
+      clock.textContent = `${pad(Math.floor(timer.left/60))}:${pad(timer.left%60)}`;
+      const C = 2 * Math.PI * 52;
+      arc.style.strokeDashoffset = C * (timer.left / (timer.preset * 60));
+    }
+    if (timer.left <= 0) completeTimer();
+  }, 1000);
+  render();
+}
+function addWeakSpot(topic){
+  const t = topic.trim().slice(0, 80);
+  if (!t || S.weakSpots.includes(t)) return;
+  S.weakSpots.push(t);
+  S.weakSpotsLogged++;
+  S.flagsByDate[today] = Object.assign({}, S.flagsByDate[today], {weakSpot:true});
+  commit();
+}
+function removeWeakSpot(t){
+  S.weakSpots = S.weakSpots.filter(w => w !== t);
+  commit();
+}
+function addCompany(name){
+  const n = name.trim().slice(0, 60);
+  if (!n) return;
+  S.companies.push({id:String(Date.now()) + Math.random().toString(36).slice(2,6), name:n, stage:'Wishlist', updatedAt:today});
+  commit();
+}
+function removeCompany(id){
+  S.companies = S.companies.filter(c => c.id !== id);
+  commit();
+}
+function setCompanyStage(id, stage){
+  const c = S.companies.find(x => x.id === id);
+  if (!c) return;
+  c.stage = stage; c.updatedAt = today;
+  if (stage === 'Offer'){
+    toast(`Offer at ${c.name}! Time to negotiate.`, 'xp');
+    confetti();
+  }
+  commit();
+}
+function setSetting(key, val){
+  S.settings[key] = val;
+  commit();
+}
+
+/* streak & shield check on load */
+function refreshStreak(){
+  const yKey = dateKey(addDays(new Date(), -1));
+  const yDay = currentDayOn(S, yKey);
+  const yDone = isDayComplete(S, yDay);
+  const tDone = isDayComplete(S, day);
+  if (tDone || yDone || S.streak === 0) return;
+  if (S.shields > 0 && !S.shieldUsedOn.includes(today)){
+    S.shields--; S.shieldUsedOn.push(today);
+    toast('A Streak Shield protected your streak!', 'warn');
+  } else {
+    S.streak = 0;
+  }
+}
+
+/* ---------------- render helpers ---------------- */
+const $main = document.getElementById('main');
+const $sheet = document.getElementById('sheet');
+const $sheetBack = document.getElementById('sheetBack');
+const $tabbar = document.getElementById('tabbar');
+
+const ICONS = {
+  today:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  learn:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  progress:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  jobs:'<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  swords:'<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  pencil:'<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+  hammer:'<path d="M15 12l-8.373 8.373a1 1 0 1 1-3-3L12 9"/><path d="M18 15l4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.412 4.048a6 6 0 0 0 1.749 4.204L13 13"/>',
+  repeat:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  chevD:'<polyline points="6 9 12 15 18 9"/>',
+  chevR:'<polyline points="9 18 15 12 9 6"/>',
+  chevL:'<polyline points="15 18 9 12 15 6"/>',
+  ext:'<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  calClock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  play:'<polygon points="5 3 19 12 5 21 5 3"/>',
+  square:'<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  sun:'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  award:'<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+  dot:'<circle cx="12" cy="12" r="10"/>'
+};
+const icon = (name, size = 16) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+
+const KIND_LABEL = {lesson:'Lesson', practice:'Practice', docs:'Docs', tool:'Tool', course:'Course'};
+
+/* ---------------- shared partials ---------------- */
+function missionRowHtml(dayN, block, topicOverride){
+  const m = MISSION_META[block];
+  const ds = S.days[dayN] || {blocks:{}};
+  const done = !!ds.blocks[block];
+  const ic = {learn:'book', practice:'pencil', build:'hammer', review:'repeat'}[block];
+  return `
+  <button class="mission${done ? ' mission-done' : ''}" data-act="toggle" data-day="${dayN}" data-block="${block}" aria-pressed="${done}">
+    <span class="mission-check${done ? ' on' : ''}">${done ? icon('check',14) : ''}</span>
+    <span class="mission-icon">${icon(ic,18)}</span>
+    <span class="mission-text">
+      <strong>${m.label} <em class="mission-meta">${m.minutes} min · +${m.xp} XP</em></strong>
+      <span class="mission-sub">${esc(topicOverride || m.hint)}</span>
+    </span>
+  </button>`;
+}
+function resourcesHtml(res, openByDefault){
+  const items = res.map(([label, url, kind, note]) => `
+    <li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+      <span class="kind kind-${kind}">${KIND_LABEL[kind]}</span>
+      <span class="res-text"><strong>${esc(label)} ${icon('ext',11)}</strong><span>${esc(note)}</span></span>
+    </a></li>`).join('');
+  return `
+  <div class="drawer">
+    <button class="drawer-toggle" data-act="drawer">${icon('ext',13)} <span>Study material · ${res.length} free links</span> <span style="margin-left:auto">${icon('chevD',15)}</span></button>
+    <ul class="drawer-list"${openByDefault ? '' : ' hidden'}>${items}</ul>
+  </div>`;
+}
+function xpCardHtml(){
+  const lv = levelForXp(S.xp);
+  const next = nextLevelForXp(S.xp);
+  const pct = next ? Math.round((S.xp - lv[2]) / (next[2] - lv[2]) * 100) : 100;
+  const combo = comboMultiplier(S.comboBase || 0);
+  return `
+  <div class="card xp-card">
+    <div class="xp-row">
+      <span class="lvl-badge">${lv[0]}</span>
+      <div class="xp-mid">
+        <strong>${lv[1]}</strong>
+        <div class="bar bar-tall"><div class="bar-fill lime" style="width:${pct}%"></div></div>
+      </div>
+      <span class="xp-nums">${S.xp} XP${next ? ` · ${next[2]-S.xp} to L${next[0]}` : ' · MAX'}</span>
+    </div>
+    <p class="combo-line">${icon('flame',13)} Combo ×${combo.toFixed(1)} — complete days in a row to boost all XP.</p>
+  </div>`;
+}
+function questHtml(q){
+  const [qid, label, target, xp, unit] = q;
+  const {p, done} = questProgress(qid);
+  const pct = Math.round(p / target * 100);
+  return `
+  <div class="quest${done ? ' quest-done' : ''}">
+    <div class="quest-row"><span>${esc(label)}</span><span class="quest-xp">+${xp}</span></div>
+    <div class="bar"><div class="bar-fill${done ? ' lime' : ''}" style="width:${pct}%"></div></div>
+    <span class="quest-sub">${done ? 'Claimed' : `${p}/${target}${unit ? ' ' + unit : ''}`}</span>
+  </div>`;
+}
+function momentumHtml(){
+  const rows = last14(S);
+  const pct = Math.round(rows.filter(r => r.done).length / 14 * 100);
+  return `
+  <div class="card">
+    <div class="card-head">${icon('flame',16)}<h3>Momentum</h3><span class="chip-static">${pct}%</span></div>
+    <div class="momentum">${rows.map(m =>
+      `<span class="mom${m.done ? ' mom-done' : m.partial ? ' mom-partial' : ''}${m.isToday ? ' mom-today' : ''}" title="${m.key}"></span>`).join('')}
+    </div>
+    <p class="muted small">Last 14 days · streak ${S.streak} · ${S.shields} shield${S.shields === 1 ? '' : 's'} ${icon('shield',11)}</p>
+  </div>`;
+}
+
+/* ---------------- tabs ---------------- */
+const TABS = [
+  ['today','Today','today'], ['learn','Learn','learn'], ['calendar','Calendar','calendar'],
+  ['progress','Progress','progress'], ['jobs','Jobs','jobs']
+];
+
+function todayTabHtml(){
+  const ds = S.days[day] || {blocks:{}};
+  const doneCount = BLOCKS.filter(b => ds.blocks[b]).length;
+  const complete = doneCount === 4;
+  const C = 2 * Math.PI * 18;
+  const [qline, qsub] = powerUpForDate(today);
+  const nextDays = nextIncompleteDays(S, 3);
+  return `
+  <section class="tab-panel" aria-label="Today">
+    <div class="card focus-card${complete ? ' focus-done' : ''}">
+      <div class="focus-top">
+        <div>
+          <p class="eyebrow">Day ${day} · ${esc(phase.name)}</p>
+          <h2 class="focus-topic">${esc(dayFor(day).topic)}</h2>
+        </div>
+        <div class="ring" role="img" aria-label="${doneCount} of 4 missions done">
+          <svg viewBox="0 0 44 44" width="52" height="52">
+            <circle cx="22" cy="22" r="18" fill="none" stroke-width="4" class="ring-track"/>
+            <circle cx="22" cy="22" r="18" fill="none" stroke-width="4" stroke-linecap="round"
+              class="ring-progress${complete ? ' lime' : ''}"
+              stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - doneCount/4)}" transform="rotate(-90 22 22)"/>
+          </svg>
+          <span class="ring-label">${doneCount}/4</span>
+        </div>
+      </div>
+      <div class="missions">${BLOCKS.map(b =>
+        missionRowHtml(day, b, b === 'learn' ? dayFor(day).topic : null)).join('')}
+      </div>
+      ${resourcesHtml(phase.resources, doneCount < 4)}
+    </div>
+
+    ${xpCardHtml()}
+
+    <div class="card powerup">
+      <p class="eyebrow">${icon('zap',12)} Today&rsquo;s power-up</p>
+      <p class="powerup-line">&ldquo;${esc(qline)}&rdquo;</p>
+      <p class="powerup-sub">${esc(qsub)}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('swords',16)}<h3>Daily quests</h3></div>
+      <div class="quests">${quests.map(questHtml).join('')}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('clock',16)}<h3>Focus timer</h3></div>
+      <div class="timer-body">
+        <div class="timer-ring">
+          <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" stroke-width="8" fill="none" class="ring-bg"/>
+            <circle id="timerArc" cx="60" cy="60" r="52" stroke-width="8" fill="none" stroke-linecap="round"
+              class="ring-fg" stroke-dasharray="${2*Math.PI*52}" stroke-dashoffset="${2*Math.PI*52 * (timer.left/(timer.preset*60))}" transform="rotate(-90 60 60)"/>
+          </svg>
+          <span class="timer-clock" id="timerClock">${pad(Math.floor(timer.left/60))}:${pad(timer.left%60)}</span>
+        </div>
+        <div class="timer-presets" role="group" aria-label="Timer length">
+          ${TIMER_PRESETS.map(p => `<button class="chip${p === timer.preset ? ' chip-on' : ''}" data-act="preset" data-min="${p}" ${timer.running ? 'disabled' : ''}>${p}m</button>`).join('')}
+        </div>
+        ${timer.running
+          ? `<button class="btn btn-danger" data-act="timerCancel">${icon('square',16)} Cancel</button>`
+          : `<button class="btn btn-primary" data-act="timerStart">${icon('play',16)} Start focus</button>`}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('pencil',16)}<h3>Problems solved today</h3></div>
+      <div class="problems-row">
+        <button class="btn btn-ghost" data-act="probDown" aria-label="Fewer problems">&minus;</button>
+        <span class="problems-count" id="probCount">${window._probN || 1}</span>
+        <button class="btn btn-ghost" data-act="probUp" aria-label="More problems">+</button>
+        <button class="btn btn-primary" data-act="probLog">Log +${(window._probN || 1) * 2} XP</button>
+      </div>
+      <p class="muted small">Today so far: ${S.problemsByDate[today] || 0} problems · ${fmtHours(S.minutesByDate[today] || 0)} focused</p>
+    </div>
+
+    ${momentumHtml()}
+
+    <div class="card">
+      <div class="card-head"><span class="flip" style="display:inline-flex">${icon('plus',16)}</span><h3>Weak spots</h3></div>
+      <form class="weak-form" id="weakForm">
+        <input id="weakInput" placeholder="e.g. recursive CTEs" aria-label="Add a weak spot" maxlength="80">
+        <button class="btn btn-primary" type="submit" aria-label="Add weak spot">${icon('plus',16)}</button>
+      </form>
+      <ul class="weak-list">
+        ${S.weakSpots.map(w => `<li><span>${esc(w)}</span><button data-act="weakRm" data-topic="${esc(w)}" aria-label="Remove ${esc(w)}">${icon('x',14)}</button></li>`).join('')}
+        ${!S.weakSpots.length ? '<li class="muted small" style="border:0;background:none;padding:2px">None yet — log topics that trip you up; drills will target them.</li>' : ''}
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('calClock',16)}<h3>Coming up</h3></div>
+      ${nextDays.length ? `<ul class="upnext">${nextDays.map(n =>
+        `<li><button data-act="openDay" data-day="${n}"><span>Day ${n} · ${esc(dayFor(n).topic)}</span>${icon('chevR',16)}</button></li>`).join('')}</ul>`
+      : '<p class="muted small">Every day done. You slayed the plan.</p>'}
+    </div>
+
+    <p class="footnote">Day bonus: +${DAY_BONUS_XP} XP for all 4 missions. ${esc(phaseFor(Math.min(day+1, TOTAL_DAYS)).name)} is next.</p>
+  </section>`;
+}
+
+function learnTabHtml(){
+  const dd = dayFor(day);
+  const tp = PHASES.find(p => p.id === dd.phase);
+  return `
+  <section class="tab-panel" aria-label="Learn">
+    <div class="card">
+      <div class="card-head">${icon('compass',16)}<h3>Today in the curriculum</h3></div>
+      <p class="eyebrow">Day ${day} · ${esc(tp.name)}</p>
+      <h2 class="focus-topic">${esc(dd.topic)}</h2>
+      ${resourcesHtml(tp.resources, true)}
+    </div>
+    ${PHASES.map(p => {
+      const total = p.end - p.start + 1;
+      let done = 0;
+      for (let d = p.start; d <= p.end; d++) if (isDayComplete(S,d)) done++;
+      const pct = Math.round(done/total*100);
+      const cur = p.id === dd.phase;
+      const open = window._openPhase === p.id;
+      const weeks = [];
+      for (let d = p.start; d <= p.end; d += 7){
+        const end = Math.min(d+6, p.end);
+        const days = [];
+        for (let x = d; x <= end; x++) days.push(x);
+        weeks.push(days);
+      }
+      return `
+      <div class="card${cur ? ' phase-current' : ''}">
+        <button class="phase-head" data-act="phaseToggle" data-phase="${p.id}" aria-expanded="${open}" style="width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left">
+          <div style="flex:1;min-width:0;display:grid;gap:6px">
+            <p class="eyebrow" style="color:${p.color}">${esc(p.name)}${cur ? ' · now' : ''}</p>
+            <p class="muted small">${esc(p.goal)}</p>
+            <div class="bar bar-tall"><div class="bar-fill" style="width:${pct}%;background:${p.color}"></div></div>
+            <p class="muted small">${done}/${total} days · ${pct}%</p>
+          </div>
+          <span style="color:var(--faint);margin-top:4px">${icon('chevD',18)}</span>
+        </button>
+        ${open ? `
+        <div class="phase-body">
+          ${weeks.map(days => `
+          <div class="week">
+            <p class="week-label">Days ${days[0]}–${days[days.length-1]}</p>
+            <ul>${days.map(d => `<li><button class="day-link" data-act="openDay" data-day="${d}">Day ${d}: ${esc(dayFor(d).topic)}</button></li>`).join('')}</ul>
+          </div>`).join('')}
+          <p class="week-label">Resource kit</p>
+          ${resourcesHtml(p.resources, true)}
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
+function calendarTabHtml(){
+  const base = new Date();
+  base.setDate(1);
+  base.setMonth(base.getMonth() + calOffset);
+  const y = base.getFullYear(), m = base.getMonth();
+  const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
+  const dim = new Date(y, m+1, 0).getDate();
+  const todayK = todayKey();
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += '<span></span>';
+  for (let d = 1; d <= dim; d++){
+    const k = dateKey(new Date(y, m, d));
+    const dayNum = currentDayOn(S, k);
+    const inPlan = dayNum <= TOTAL_DAYS && keyToDate(S.day1Date) <= keyToDate(k);
+    const dd = dayFor(dayNum);
+    const done = inPlan && isDayComplete(S, dayNum);
+    const partial = inPlan && !done && dayDoneCount(S, dayNum) > 0;
+    const isToday = k === todayK;
+    const marker = dd.kind === 'review' || dd.kind === 'checkpoint';
+    cells += `
+    <button class="cal-cell${done ? ' cal-done' : partial ? ' cal-partial' : ''}${isToday ? ' cal-today' : ''}"
+      ${inPlan ? `data-act="openDay" data-day="${dayNum}"` : 'disabled'}
+      aria-label="${k}">${d}${marker ? `<span class="cal-marker">${icon('dot',9)}</span>` : ''}</button>`;
+  }
+  return `
+  <section class="tab-panel" aria-label="Calendar">
+    <div class="card">
+      <div class="cal-nav">
+        <button class="btn btn-ghost" data-act="calPrev" aria-label="Previous month">${icon('chevL',18)}</button>
+        <h3>${base.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h3>
+        <button class="btn btn-ghost" data-act="calNext" aria-label="Next month">${icon('chevR',18)}</button>
+      </div>
+      <button class="chip chip-jump" data-act="calToday">${icon('calClock',13)} Jump to today</button>
+      <div class="cal-grid" role="grid">
+        ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w => `<span class="cal-dow">${w}</span>`).join('')}
+        ${cells}
+      </div>
+      <div class="cal-legend">
+        <span><i class="lg lg-done"></i> complete</span>
+        <span><i class="lg lg-partial"></i> partial</span>
+        <span><i class="lg lg-today"></i> today</span>
+        <span style="color:var(--amber)">${icon('dot',10)} review / milestone</span>
+      </div>
+    </div>
+  </section>`;
+}
+
+function progressTabHtml(){
+  const bs = badgeStats(S);
+  const lv = levelForXp(S.xp);
+  const next = nextLevelForXp(S.xp);
+  const pct = next ? Math.round((S.xp - lv[2]) / (next[2] - lv[2]) * 100) : 100;
+  const SKILLS = [['sql','SQL'],['pyspark','PySpark'],['snowflake','Snowflake'],['airflow','Airflow'],['interview','Interview']];
+  const maxSkill = Math.max(...SKILLS.map(s => S.hoursBySkill[s[0]] || 0), 60);
+  const target = S.settings.dailyTargetMin;
+  const last7 = Array.from({length:7}, (_, i) => {
+    const d = addDays(new Date(), -(6-i));
+    const k = dateKey(d);
+    return {k, label:d.toLocaleDateString(undefined,{weekday:'narrow'}), min:S.minutesByDate[k] || 0};
+  });
+  const maxMin = Math.max(...last7.map(d => d.min), target);
+  const forecast = PHASES.map(p => {
+    let done = 0;
+    for (let d = p.start; d <= p.end; d++) if (isDayComplete(S,d)) done++;
+    const total = p.end - p.start + 1;
+    const expected = Math.max(0, day - p.start + 1);
+    const onTrack = done >= expected * 0.75 || day < p.start;
+    return {p, done, total, label: day < p.start ? 'Upcoming' : onTrack ? 'On track' : 'Behind'};
+  });
+  const earnedIds = new Set(BADGES.filter(b => b[4](bs)).map(b => b[0]));
+  const nextBadge = BADGES.find(b => !b[4](bs)) || null;
+  const kpis = [
+    ['flame','Streak',`${S.streak}d`], ['check','Days done',`${bs.daysDone}`],
+    ['clock','Hours',fmtHours(bs.totalMinutes)], ['pencil','Problems',`${bs.problems}`],
+    ['zap','Level',`${lv.level || lv[0]}`], ['swords','Boss wins',`${S.bossWins}`],
+    ['shield','Shields',`${S.shields}`], ['award','Badges',`${earnedIds.size}/${BADGES.length}`]
+  ];
+  return `
+  <section class="tab-panel" aria-label="Progress">
+    <div class="kpi-grid">
+      ${kpis.map(([ic,label,val]) => `<div class="kpi card">${icon(ic,15)}<strong>${val}</strong><span>${label}</span></div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="xp-row">
+        <span class="lvl-badge">${lv[0]}</span>
+        <div class="xp-mid"><strong>${lv[1]}</strong>
+          <div class="bar bar-tall"><div class="bar-fill lime" style="width:${pct}%"></div></div></div>
+        <span class="xp-nums">${S.xp} XP</span>
+      </div>
+      <p class="muted small">${LEVELS.length} titles from Intern to DE Legend · combo ×${comboMultiplier(S.comboBase || 0).toFixed(1)}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('zap',16)}<h3>Skill hours</h3></div>
+      <div class="skill-bars">
+        ${SKILLS.map(([k,name]) => {
+          const v = S.hoursBySkill[k] || 0;
+          return `<div class="skill-row"><span>${name}</span>
+            <div class="bar"><div class="bar-fill" style="width:${Math.round(v/maxSkill*100)}%"></div></div>
+            <em>${fmtHours(v)}</em></div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('clock',16)}<h3>Last 7 days</h3></div>
+      <div class="week-bars">
+        ${last7.map(d => `
+        <div class="week-bar-col" title="${d.k}: ${d.min} min">
+          <div class="week-bar-track"><div class="week-bar${d.min >= target ? ' lime' : ''}" style="height:${Math.round(d.min/maxMin*100)}%"></div></div>
+          <span>${d.label}</span>
+        </div>`).join('')}
+      </div>
+      <p class="muted small">Target line: ${target} min/day</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('trophy',16)}<h3>Phase forecast</h3></div>
+      <ul class="forecast">
+        ${forecast.map(f => `<li><span style="color:${f.p.color}">${esc(f.p.name)}</span><span class="muted small">${f.label} · ${f.done}/${f.total}</span></li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('award',16)}<h3>Badge wall</h3></div>
+      ${nextBadge ? `<p class="muted small next-unlock">Next unlock: <strong>${nextBadge[1]}</strong> — ${nextBadge[3]}${nextBadge[5] ? ` (${nextBadge[5](bs)})` : ''}</p>` : ''}
+      <div class="badge-wall">
+        ${BADGES.map(b => {
+          const [id, name, tier, desc, check] = b;
+          const earned = earnedIds.has(id);
+          const color = tier === 'gold' ? 'var(--gold)' : tier === 'silver' ? 'var(--silver)' : 'var(--bronze)';
+          return `<div class="badge${earned ? ' badge-earned' : ''}" title="${esc(desc)}" style="${earned ? `--tier:${color}` : ''}">
+            ${icon('trophy',14)}<span>${name}</span><em>${tier}</em></div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('settings',16)}<h3>Plan settings</h3></div>
+      <label class="setting-row"><span>Day 1 date</span>
+        <input type="date" id="day1Input" value="${S.day1Date}"></label>
+      <label class="setting-row"><span>Daily target (minutes)</span>
+        <input type="number" id="targetInput" min="30" max="600" step="10" value="${target}"></label>
+      <p class="muted small">Today is plan day ${day}: ${esc(dayFor(day).topic)}. Weekly target ${WEEKLY_TARGET_MINUTES} min.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">${icon('download',16)}<h3>Backup</h3></div>
+      <div class="btn-row">
+        <button class="btn" data-act="backup">${icon('download',15)} Download backup</button>
+        <button class="btn" data-act="restore">${icon('upload',15)} Restore from backup</button>
+        <input type="file" id="restoreFile" accept="application/json" hidden>
+        <button class="btn btn-danger" data-act="erase">${icon('trash',15)} Erase all progress</button>
+      </div>
+      <p class="muted small">All data lives on this device. Nothing is uploaded anywhere.</p>
+    </div>
+  </section>`;
+}
+
+function jobsTabHtml(){
+  const filtered = jobFilter === 'All' ? S.companies : S.companies.filter(c => c.stage === jobFilter);
+  const byStage = {};
+  for (const st of STAGES) byStage[st] = S.companies.filter(c => c.stage === st).length;
+  const isStale = c => c.stage !== 'Offer' && c.stage !== 'Rejected' &&
+    (new Date() - keyToDate(c.updatedAt)) / 86400000 >= 7;
+  return `
+  <section class="tab-panel" aria-label="Jobs">
+    <div class="card">
+      <div class="card-head">${icon('jobs',16)}<h3>Application pipeline</h3></div>
+      <div class="stage-pills">
+        ${['All',...STAGES].map(st => {
+          const count = st === 'All' ? S.companies.length : byStage[st];
+          return `<button class="pill${jobFilter === st ? ' pill-on' : ''}${st === 'Rejected' && jobFilter !== st ? ' pill-off' : ''}" data-act="jobFilter" data-stage="${st}">${st}${count ? ` (${count})` : ''}</button>`;
+        }).join('')}
+      </div>
+      <form class="job-add" id="jobForm">
+        <input id="jobInput" placeholder="Company name" aria-label="Company name" maxlength="60">
+        <button class="btn btn-primary" type="submit" aria-label="Add company">${icon('plus',16)}</button>
+      </form>
+      ${filtered.map(c => `
+      <div class="job-row">
+        <span class="job-name">${esc(c.name)}</span>
+        ${isStale(c) ? '<span class="job-stale">7d quiet</span>' : ''}
+        <select data-act="jobStage" data-id="${c.id}" aria-label="Stage for ${esc(c.name)}">
+          ${STAGES.map(st => `<option${st === c.stage ? ' selected' : ''}>${st}</option>`).join('')}
+        </select>
+        <button data-act="jobRm" data-id="${c.id}" aria-label="Remove ${esc(c.name)}">${icon('x',14)}</button>
+      </div>`).join('')}
+      ${!filtered.length ? '<p class="muted small">No companies here yet — add one above. Track every application so nothing slips.</p>' : ''}
+      <p class="muted small" style="margin-top:10px">Offer stage triggers a celebration. Goal on file: <strong>15 LPA by June</strong> — keep batching applications in the final phase.</p>
+    </div>
+  </section>`;
+}
+
+/* ---------------- day sheet ---------------- */
+let sheetDay = null;
+function openDaySheet(n){
+  sheetDay = n;
+  renderSheet();
+  $sheet.classList.add('open');
+  $sheetBack.classList.add('open');
+}
+function closeDaySheet(){
+  $sheet.classList.remove('open');
+  $sheetBack.classList.remove('open');
+  sheetDay = null;
+}
+function renderSheet(){
+  if (sheetDay == null) return;
+  const n = sheetDay;
+  const d = dayFor(n);
+  const p = phaseFor(n);
+  const ds = S.days[n] || {blocks:{}};
+  const doneCount = BLOCKS.filter(b => ds.blocks[b]).length;
+  const isReview = d.kind === 'review';
+  const isCheckpoint = d.kind === 'checkpoint';
+  let bossHtml = '';
+  if (isReview){
+    // past-week stats: 7 days before this review day
+    let wDays = 0, wDone = 0, wMin = 0;
+    for (let i = Math.max(1, n - 6); i < n; i++){
+      wDays++;
+      if (isDayComplete(S, i)) wDone++;
+      wMin += (S.days[i] && S.days[i].minutes) || 0;
+    }
+    const win = wDone >= Math.ceil(wDays * 0.7);
+    if (win && !((S.flagsByDate[today] || {})[`boss${n}`])){
+      S.flagsByDate[today] = Object.assign({}, S.flagsByDate[today], {[`boss${n}`]:true});
+      S.bossWins++;
+      saveState(S);
+    }
+    bossHtml = `
+    <div class="card boss">
+      <div class="card-head" style="color:var(--pink)">${icon('swords',16)}<h3>Boss Battle: Week ${Math.ceil(n/7)}</h3></div>
+      <div class="boss-stats">
+        <div class="boss-stat"><strong>${wDone}/${wDays}</strong><span>days complete</span></div>
+        <div class="boss-stat"><strong>${fmtHours(wMin)}</strong><span>focused vs ${fmtHours(WEEKLY_TARGET_MINUTES)} target</span></div>
+      </div>
+      <p class="boss-verdict">${win ? 'BOSS DEFEATED — see you at the next one.' : 'The boss stands. Come back after a few more missions.'}</p>
+    </div>`;
+  }
+  $sheet.innerHTML = `
+  <div class="sheet-grip"></div>
+  <button class="sheet-close" data-act="sheetClose" aria-label="Close">${icon('x',16)}</button>
+  <p class="eyebrow">Day ${n} · ${esc(p.name)}${isCheckpoint ? ' · CHECKPOINT' : isReview ? ' · WEEKLY REVIEW' : ''}</p>
+  <h2 class="focus-topic" style="margin-bottom:10px">${esc(d.topic)}</h2>
+  ${bossHtml}
+  <div class="missions">${BLOCKS.map(b => missionRowHtml(n, b, b === 'learn' ? d.topic : null)).join('')}</div>
+  ${resourcesHtml(p.resources, false)}
+  <button class="btn" style="width:100%;margin-top:11px" data-act="weakFromDay" data-topic="${esc(d.topic)}">Mark topic as weak spot</button>`;
+}
+
+/* ---------------- render root ---------------- */
+function render(){
+  const doneDays = totalDaysDone(S);
+  document.getElementById('hdrDay').textContent = `Day ${day} · ${phase.name}`;
+  document.getElementById('planbarFill').style.width = `${Math.round(doneDays / TOTAL_DAYS * 100)}%`;
+
+  let html = '';
+  if (currentTab === 'today') html = todayTabHtml();
+  else if (currentTab === 'learn') html = learnTabHtml();
+  else if (currentTab === 'calendar') html = calendarTabHtml();
+  else if (currentTab === 'progress') html = progressTabHtml();
+  else html = jobsTabHtml();
+  $main.innerHTML = html;
+
+  for (const b of $tabbar.querySelectorAll('button'))
+    b.classList.toggle('on', b.dataset.tab === currentTab);
+
+  if (sheetDay != null) renderSheet();
+}
+
+/* ---------------- events ---------------- */
+$tabbar.innerHTML = TABS.map(([id, label, ic]) =>
+  `<button role="tab" data-tab="${id}" aria-label="${label}">${icon(ic,20)}<span>${label}</span></button>`).join('');
+
+$tabbar.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  currentTab = btn.dataset.tab;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'light';
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('de-compass-theme', dark ? 'light' : 'dark'); } catch(e){}
+  document.getElementById('themeIcon').outerHTML =
+    `<svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${dark ? ICONS.sun : ICONS.moon}</svg>`;
+});
+
+function handleActionClick(e){
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'toggle') toggleBlock(Number(el.dataset.day), el.dataset.block);
+  else if (act === 'openDay') openDaySheet(Number(el.dataset.day));
+  else if (act === 'drawer'){
+    const list = el.parentElement.querySelector('.drawer-list');
+    list.hidden = !list.hidden;
+  }
+  else if (act === 'preset'){ timer.preset = Number(el.dataset.min); stopTimer(true); render(); }
+  else if (act === 'timerStart') startTimer();
+  else if (act === 'timerCancel') cancelTimer();
+  else if (act === 'probUp'){ window._probN = (window._probN || 1) + 1; render(); }
+  else if (act === 'probDown'){ window._probN = Math.max(1, (window._probN || 1) - 1); render(); }
+  else if (act === 'probLog'){ const n = window._probN || 1; logProblems(n); window._probN = 1; toast(`Logged ${n} problem${n === 1 ? '' : 's'} (+${n*2} XP)`, 'xp'); }
+  else if (act === 'weakRm') removeWeakSpot(el.dataset.topic);
+  else if (act === 'phaseToggle') window._openPhase = (window._openPhase === el.dataset.phase ? null : el.dataset.phase), render();
+  else if (act === 'calPrev'){ calOffset--; render(); }
+  else if (act === 'calNext'){ calOffset++; render(); }
+  else if (act === 'calToday'){ calOffset = 0; render(); }
+  else if (act === 'backup') downloadBackup(S);
+  else if (act === 'restore') document.getElementById('restoreFile').click();
+  else if (act === 'erase'){
+    if (el.dataset.confirm){ S = defaultState(); prevBadges = new Set(); commit(); toast('Progress erased. Fresh start.', 'warn'); }
+    else { el.dataset.confirm = '1'; el.textContent = 'Tap again to confirm erase'; }
+  }
+  else if (act === 'jobFilter'){ jobFilter = el.dataset.stage; render(); }
+  else if (act === 'jobRm') removeCompany(el.dataset.id);
+  else if (act === 'weakFromDay') addWeakSpot(el.dataset.topic);
+  else if (act === 'sheetClose') closeDaySheet();
+}
+$main.addEventListener('click', handleActionClick);
+$sheet.addEventListener('click', handleActionClick);
+
+$main.addEventListener('change', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (el.dataset.act === 'jobStage') setCompanyStage(el.dataset.id, e.target.value);
+});
+
+$main.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'weakForm'){
+    const inp = document.getElementById('weakInput');
+    addWeakSpot(inp.value);
+  } else if (e.target.id === 'jobForm'){
+    const inp = document.getElementById('jobInput');
+    addCompany(inp.value);
+  }
+});
+
+$main.addEventListener('input', e => {
+  if (e.target.id === 'day1Input' && e.target.value) setSetting('day1Date', e.target.value);
+  if (e.target.id === 'targetInput'){
+    const v = Math.max(30, Math.min(600, Number(e.target.value) || 140));
+    setSetting('dailyTargetMin', v);
+  }
+});
+
+document.getElementById('restoreFile') && document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'restoreFile' && e.target.files[0]){
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        S = restoreBackup(String(r.result));
+        prevBadges = new Set();
+        commit();
+        toast('Backup restored', 'xp');
+      } catch(err){ toast('That file is not a DE Compass backup', 'warn'); }
+    };
+    r.readAsText(e.target.files[0]);
+    e.target.value = '';
+  }
+});
+
+$sheetBack.addEventListener('click', closeDaySheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDaySheet(); });
+
+/* swipe on calendar */
+let touchX = null;
+$main.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, {passive:true});
+$main.addEventListener('touchend', e => {
+  if (touchX == null || currentTab !== 'calendar') return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 60){ calOffset += dx < 0 ? 1 : -1; render(); }
+  touchX = null;
+}, {passive:true});
+
+/* ---------------- boot ---------------- */
+(function boot(){
+  try {
+    const th = localStorage.getItem('de-compass-theme');
+    if (th === 'light'){
+      document.documentElement.dataset.theme = 'light';
+      document.getElementById('themeIcon').outerHTML =
+        `<svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS.sun}</svg>`;
+    }
+  } catch(e){}
+
+  const res = loadState();
+  S = res.state;
+  if (res.importedFromOld) setTimeout(() => toast('Imported your progress from the old DE Compass', 'xp'), 600);
+  if (storageBroken) document.getElementById('warnBanner').hidden = false;
+
+  today = todayKey();
+  day = currentDay(S);
+  phase = phaseFor(day);
+  quests = questsForDate(today);
+  prevLevel = levelForXp(S.xp)[0];
+  prevBadges = new Set(BADGES.filter(b => b[4](badgeStats(S))).map(b => b[0]));
+
+  refreshStreak();
+  saveState(S);
+
+  const h = new Date().getHours();
+  const greet = h < 5 ? 'Night owl mode' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Night owl mode';
+  document.getElementById('hdrGreet').textContent = `${greet} — ${phase.name}, Day ${day} of 179. ${dayFor(day).topic}`;
+
+  render();
+})();
+</script>
+</body>
+</html>
